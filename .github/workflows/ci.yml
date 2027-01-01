@@ -1,0 +1,20 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-pkgbuild:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Instalar dependencias
+        run: pacman -Sy --noconfirm --needed base-devel git namcap
+      - uses: actions/checkout@v4
+      - name: Validar PKGBUILD y .SRCINFO
+        run: |
+          bash -n PKGBUILD
+          namcap PKGBUILD || true
+          test -f .SRCINFO
